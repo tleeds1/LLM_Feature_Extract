@@ -1,0 +1,13 @@
+Operator: Good afternoon, and welcome to the ACME Corp second quarter 2026 earnings call.
+
+CEO: Thank you, operator. Our revenue grew 12% year over year, driven by strong demand in cloud services. We are raising full-year guidance to reflect this momentum.
+
+CFO: Gross margin expanded 150 basis points versus last year. We generated $500 million in free cash flow this quarter.
+
+Questions & Answers
+
+Operator: Our first question comes from Jane Smith at Morgan Stanley.
+
+Analyst: Can you elaborate on the guidance raise?
+
+CEO: Sure, we now expect full-year revenue growth of 10 to 12 percent.

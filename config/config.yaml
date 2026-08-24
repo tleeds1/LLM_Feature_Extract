@@ -1,0 +1,117 @@
+# Central configuration for the earnings-event alpha pipeline.
+# Every phase script loads this via src/utils/config.py — no phase should hardcode
+# a parameter that belongs here.
+
+universe:
+  tickers:
+    - AAPL
+    - MSFT
+    - GOOGL
+    - AMZN
+    - NVDA
+    - META
+    - AVGO
+    - COST
+    - ADBE
+    - CSCO
+    - NFLX
+    - AMD
+    - PEP
+    - INTC
+    - QCOM
+    - TXN
+    - INTU
+    - AMAT
+    - MU
+    - BKNG
+  num_quarters: 8
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  runs_dir: runs
+  reports_dir: reports
+
+data_collection:
+  price_history_buffer_days: 400 # extra calendar days fetched before/after event windows
+  max_missing_pct: 0.05 # drop ticker if >5% of expected trading days are missing
+  max_retries: 5
+  backoff_base_seconds: 2.0
+
+transcripts:
+  source_priority: [motley_fool_scrape, static_dataset]
+  static_dataset_path: data/raw/transcripts_fallback
+  qa_heading_markers:
+    - "Questions & Answers"
+    - "Questions and Answers"
+    - "Question-and-Answer Session"
+    - "Q&A Session"
+    - "Q&A"
+  max_retries: 3
+  backoff_base_seconds: 2.0
+  request_timeout_seconds: 15
+
+llm:
+  # provider: "anthropic" | "gemini". tier only matters for gemini — it selects
+  # which block below is active and whether Phase 4 requires a paid-cost
+  # confirmation before running (see scripts/run_phase4_llm_features.py).
+  provider: gemini
+  provider_model: gemini-2.5-flash
+  tier: free # "free" | "paid" — switch to "paid" once you add a paid GEMINI_API_KEY
+  temperature: 0.2
+  self_consistency_n: 3
+  prompt_version: v1
+  max_retries: 3
+  backoff_base_seconds: 2.0
+  max_output_tokens: 512
+  est_input_tokens_per_call: 3000
+  est_output_tokens_per_call: 200
+
+  # Used only when provider == "anthropic".
+  anthropic_pricing:
+    cost_per_1k_input_tokens_usd: 0.003
+    cost_per_1k_output_tokens_usd: 0.015
+
+  # Gemini 2.5 Flash free tier limits, as provided by the user (2026-08-24).
+  # Requests-per-day is a hard stop: the rate limiter raises rather than
+  # sleeping until tomorrow — re-run Phase 4 the next day to resume, cached
+  # extractions are never re-requested.
+  gemini_free_tier:
+    requests_per_minute: 10
+    tokens_per_minute: 250000
+    requests_per_day: 250
+
+  # Placeholder paid-tier limits/pricing — VERIFY against
+  # https://ai.google.dev/gemini-api/docs/pricing and your actual paid quota
+  # before switching tier to "paid"; these numbers are not guaranteed current.
+  gemini_paid_tier:
+    requests_per_minute: 1000
+    tokens_per_minute: 4000000
+    requests_per_day: 50000
+    cost_per_1k_input_tokens_usd: 0.0003
+    cost_per_1k_output_tokens_usd: 0.0025
+
+features_price:
+  momentum_windows_days: [5, 20, 60]
+  volatility_window_days: 20
+  volume_zscore_window_days: 20
+  # src/models/train.py trains against the fwd_return_5d column by name
+  # (TARGET_COL), so 5 must stay in this list unless that constant is updated too.
+  forward_return_windows_days: [1, 5]
+
+model:
+  seed: 42
+  min_train_quarters: 4
+  xgboost_param_grid:
+    max_depth: [2, 3, 4]
+    n_estimators: [100, 200]
+    learning_rate: [0.05, 0.1]
+  ridge_param_grid:
+    alpha: [0.1, 1.0, 10.0]
+  cv_splits: 3
+
+evaluation:
+  bootstrap_iterations: 1000
+  outlier_std_threshold: 3.0
+  min_events_warning_threshold: 30
+  long_short_quintile: 0.2

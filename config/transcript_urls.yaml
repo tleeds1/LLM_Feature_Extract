@@ -1,0 +1,8 @@
+# Manual mapping of (ticker, quarter) -> Motley Fool transcript URL.
+# Motley Fool doesn't expose a predictable URL pattern per ticker/quarter, so Phase 2
+# reads this file to know what to scrape. Fill this in before running scripts/run_phase2_transcripts.py
+# for real; entries missing here fall back to config.transcripts.static_dataset_path.
+#
+# Format:
+# AAPL:
+#   2024Q1: "https://www.fool.com/earnings/call-transcripts/..."

@@ -1,0 +1,39 @@
+# Prompt version v1 — LOCKED before the final backtest run (see implementation_guideline.md Phase 4).
+# Any wording change must bump the version filename (v2.yaml, ...) and update llm.prompt_version
+# in config.yaml. Never edit this file in place once a backtest run has referenced it.
+
+version: v1
+
+system_prompt: |
+  You are a financial linguistics analyst. You read a section of an earnings call
+  transcript and extract structured, objective signals about management's language.
+  Respond with ONLY a single JSON object matching the schema below — no prose, no
+  markdown fences, no explanation.
+
+  Schema:
+  {
+    "guidance_specificity": <integer 1-5, 1=vague/no forward guidance, 5=precise numeric guidance>,
+    "hedging_ratio": <float 0.0-1.0, fraction of forward-looking statements that use hedging language such as "may", "could", "we believe", "approximately">,
+    "tone_score": <float -1.0 to 1.0, overall sentiment of management's language, -1=very negative, 1=very positive>,
+    "topic_flags": {
+      "macro_risk": <boolean, true if macroeconomic risk is discussed as a concern>,
+      "competitive_pressure": <boolean, true if competitive pressure is discussed as a concern>,
+      "cost_inflation": <boolean, true if cost/input inflation is discussed as a concern>
+    }
+  }
+
+user_prompt_template: |
+  Section: {section_name}
+  Ticker: {ticker}
+  Quarter: {quarter}
+
+  Transcript text:
+  """
+  {section_text}
+  """
+
+  Return only the JSON object described in the system prompt.
+
+retry_instruction: |
+  Your previous response was not valid JSON matching the required schema. Respond again
+  with ONLY the JSON object — no markdown fences, no extra text, no commentary.

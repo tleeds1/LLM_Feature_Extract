@@ -1,0 +1,13 @@
+Operator: Good afternoon, and welcome to the Delta Software fourth quarter earnings call.
+
+CEO: We closed the year with accelerating cloud revenue growth and expanding margins.
+
+CFO: We ended the quarter with a strong balance sheet and no outstanding debt.
+
+<h2>Q&A Session</h2>
+
+Operator: Our first question comes from Tom Wu at Barclays.
+
+Analyst: How should we think about margin trajectory into next year?
+
+CEO: We expect continued operating leverage as cloud mix increases.

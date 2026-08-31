@@ -23,6 +23,13 @@ class RawTranscript:
     source: str
     scrape_timestamp: str
     raw_text: str
+    # How prepared_remarks/qa_section were split: "exact_heading" (a literal
+    # "Questions & Answers"-style heading line was found) or "operator_fallback"
+    # (heuristic based on Operator speaker-turn recurrence — see
+    # transcript_parser.find_operator_fallback_boundary for its validated but
+    # non-zero false-positive rate). Downstream consumers should treat the two
+    # differently rather than assume every split is equally reliable.
+    qa_split_method: str = "exact_heading"
 
 
 def load_static_transcript(
@@ -48,6 +55,7 @@ def load_static_transcript(
         source=payload.get("source", "static_dataset"),
         scrape_timestamp=payload.get("scrape_timestamp", ""),
         raw_text=payload.get("raw_text", ""),
+        qa_split_method=payload.get("qa_split_method", "exact_heading"),
     )
 
 

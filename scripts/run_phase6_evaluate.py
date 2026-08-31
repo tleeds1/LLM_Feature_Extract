@@ -20,10 +20,11 @@ import pandas as pd  # noqa: E402
 from src.evaluation.bootstrap import bootstrap_delta_ic_ci  # noqa: E402
 from src.evaluation.metrics import (  # noqa: E402
     compute_auc,
+    cross_sectional_information_coefficient,
     delta_ic,
-    information_coefficient,
     long_short_quintile_sharpe,
 )
+from src.evaluation.power import minimum_detectable_effect  # noqa: E402
 from src.evaluation.robustness import exclude_outlier_events  # noqa: E402
 from src.evaluation.shap_analysis import compute_shap_importance  # noqa: E402
 from src.models.dataset_builder import build_model_dataset  # noqa: E402
@@ -35,17 +36,21 @@ from src.utils.run_tracker import generate_run_id, save_run_config  # noqa: E402
 logger = get_logger(__name__)
 
 
-def _variant_metrics(predictions_df: pd.DataFrame, variant: str, quintile: float) -> dict:
+def _variant_metrics(
+    predictions_df: pd.DataFrame, variant: str, quintile: float, cost_bps: float
+) -> dict:
     rows = predictions_df.loc[predictions_df["model_variant"] == variant]
+    pred, true_return = rows["y_pred_return"].to_numpy(), rows["y_true_return"].to_numpy()
     return {
-        "ic": information_coefficient(
-            rows["y_pred_return"].to_numpy(), rows["y_true_return"].to_numpy()
+        "ic": cross_sectional_information_coefficient(
+            pred, true_return, rows["quarter"].to_numpy()
         ),
         "auc": compute_auc(
             rows["y_pred_direction_proba"].to_numpy(), rows["y_true_direction"].to_numpy()
         ),
-        "long_short_sharpe": long_short_quintile_sharpe(
-            rows["y_pred_return"].to_numpy(), rows["y_true_return"].to_numpy(), quintile
+        "long_short_sharpe_gross": long_short_quintile_sharpe(pred, true_return, quintile),
+        "long_short_sharpe_net": long_short_quintile_sharpe(
+            pred, true_return, quintile, cost_bps=cost_bps
         ),
     }
 
@@ -59,11 +64,14 @@ def _paired_baseline_augmented(predictions_df: pd.DataFrame) -> pd.DataFrame:
     return baseline.merge(augmented, on=["ticker", "quarter"], suffixes=("_baseline", "_augmented"))
 
 
-def _bootstrap_summary(paired_df: pd.DataFrame, iterations: int, seed: int) -> dict:
-    point, lower, upper = bootstrap_delta_ic_ci(
+def _bootstrap_summary(
+    paired_df: pd.DataFrame, iterations: int, seed: int, power_target: float
+) -> dict:
+    point, lower, upper, se = bootstrap_delta_ic_ci(
         paired_df["y_pred_return_baseline"].to_numpy(),
         paired_df["y_pred_return_augmented"].to_numpy(),
         paired_df["y_true_return_baseline"].to_numpy(),
+        paired_df["quarter"].to_numpy(),
         n_iterations=iterations,
         seed=seed,
     )
@@ -72,6 +80,8 @@ def _bootstrap_summary(paired_df: pd.DataFrame, iterations: int, seed: int) -> d
         "ci_lower": lower,
         "ci_upper": upper,
         "significant": bool(lower > 0 or upper < 0),
+        "bootstrap_se": se,
+        "minimum_detectable_effect": minimum_detectable_effect(se, power=power_target),
     }
 
 
@@ -103,21 +113,33 @@ def run_phase6(cfg: AppConfig, phase5_run_id: str) -> str:
     predictions_df = load_predictions(phase5_run_id, cfg.paths.runs_dir)
 
     baseline_metrics = _variant_metrics(
-        predictions_df, "baseline", cfg.evaluation.long_short_quintile
+        predictions_df,
+        "baseline",
+        cfg.evaluation.long_short_quintile,
+        cfg.evaluation.transaction_cost_bps,
     )
     augmented_metrics = _variant_metrics(
-        predictions_df, "augmented", cfg.evaluation.long_short_quintile
+        predictions_df,
+        "augmented",
+        cfg.evaluation.long_short_quintile,
+        cfg.evaluation.transaction_cost_bps,
     )
     paired_df = _paired_baseline_augmented(predictions_df)
 
     bootstrap_summary = _bootstrap_summary(
-        paired_df, cfg.evaluation.bootstrap_iterations, cfg.model.seed
+        paired_df,
+        cfg.evaluation.bootstrap_iterations,
+        cfg.model.seed,
+        cfg.evaluation.power_target,
     )
     robust_paired_df = exclude_outlier_events(
         paired_df, "y_true_return_baseline", cfg.evaluation.outlier_std_threshold
     )
     robustness_summary = _bootstrap_summary(
-        robust_paired_df, cfg.evaluation.bootstrap_iterations, cfg.model.seed
+        robust_paired_df,
+        cfg.evaluation.bootstrap_iterations,
+        cfg.model.seed,
+        cfg.evaluation.power_target,
     )
 
     summary = {

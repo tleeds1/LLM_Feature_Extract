@@ -19,6 +19,7 @@ from src.utils.logging_setup import get_logger
 logger = get_logger(__name__)
 
 MERGE_KEYS = ["ticker", "quarter"]
+TARGET_COL = "fwd_return_5d"
 
 
 class LookaheadViolationError(Exception):
@@ -26,11 +27,15 @@ class LookaheadViolationError(Exception):
 
 
 def build_model_dataset(price_features_path: Path, llm_features_path: Path) -> pd.DataFrame:
-    """Inner-join price and LLM feature tables on (ticker, quarter) and audit
-    the result for look-ahead bias.
+    """Inner-join price and LLM feature tables on (ticker, quarter), audit the
+    result for look-ahead bias, and drop rows with no usable label.
 
     Raises LookaheadViolationError if `audit_no_lookahead` reports any
     violations — this pipeline never proceeds on a detected look-ahead leak.
+    Rows where TARGET_COL is NaN (the earnings event is too recent for the
+    full forward-return horizon to have occurred yet — see
+    feature_builder.build_price_feature_row) are dropped rather than passed
+    to training, which cannot fit or score against a missing label.
     """
     price_df = read_parquet(price_features_path)
     llm_df = read_parquet(llm_features_path)
@@ -48,7 +53,18 @@ def build_model_dataset(price_features_path: Path, llm_features_path: Path) -> p
         raise LookaheadViolationError(
             f"No-look-ahead audit failed with {len(violations)} violation(s): {violations}"
         )
-    return merged_df
+
+    has_label = merged_df[TARGET_COL].notna()
+    if not has_label.all():
+        dropped = merged_df.loc[~has_label, ["ticker", "quarter"]]
+        logger.info(
+            "Dropping %d/%d row(s) with no %s label yet (event too recent): %s",
+            len(dropped),
+            len(merged_df),
+            TARGET_COL,
+            list(dropped.itertuples(index=False, name=None)),
+        )
+    return merged_df.loc[has_label].reset_index(drop=True)
 
 
 def fit_transform_train_test(

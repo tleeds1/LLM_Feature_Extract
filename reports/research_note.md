@@ -33,19 +33,22 @@ EPS surprise, volume z-score).
 
 | Metric | Baseline | Augmented | Delta | 95% CI |
 |---|---|---|---|---|
-| IC (Spearman) | | | | |
+| IC (Spearman, cross-sectional) | | | | |
 | AUC | | | | |
-| Long-short Sharpe | | | | |
+| Long-short Sharpe (gross) | | | | |
+| Long-short Sharpe (net of costs) | | | | |
 
 **SHAP top LLM features (augmented model):** `<fill in from src/evaluation/shap_analysis.py output>`
 
 **Robustness (excluding >3σ outlier events):** `<does the conclusion hold?>`
 
+**Statistical power:** `<minimum detectable Delta IC at this run's sample size, vs. the observed effect>`
+
 **Conclusion:** `<statistically significant / not significant, based on whether the CI on Delta IC excludes 0>`
 
 ## Limitation
 
-- Small universe (~20 tickers, tech-heavy) and short history (8 quarters) — results may not
+- Small universe (`<N tickers>`) and short history (`<N quarters>` quarters) — results may not
   generalize to other sectors or regimes.
 - LLM output has run-to-run variance (see self-consistency variance report from Phase 4);
   a single-shot extraction would be noisier than the N=3 self-consistency average used here.
@@ -53,6 +56,9 @@ EPS surprise, volume z-score).
   cheaply to a much larger universe or higher-frequency use without further optimization.
 - Transcript scraping depends on Motley Fool page structure remaining stable; the static
   dataset fallback may lag or cover a different set of names.
+- Net-of-cost Sharpe assumes a flat `evaluation.transaction_cost_bps` round-trip cost per
+  position; it does not model market impact, size-dependent slippage, or the atypical
+  liquidity conditions right around an earnings announcement.
 
 ## Next steps
 

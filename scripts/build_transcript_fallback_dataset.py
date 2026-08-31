@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.data_collection.earnings_calendar import label_quarter  # noqa: E402
 from src.feature_extraction_llm.transcript_parser import (  # noqa: E402
     TranscriptParseError,
-    split_prepared_remarks_and_qa,
+    split_transcript,
 )
 from src.utils.config import AppConfig, load_config  # noqa: E402
 from src.utils.logging_setup import get_logger  # noqa: E402
@@ -72,8 +72,8 @@ def _convert_row(row: dict, static_dataset_path: Path, qa_heading_markers: list[
         return "already_exists"
 
     try:
-        prepared_remarks, qa_section = split_prepared_remarks_and_qa(
-            row["content"], qa_heading_markers
+        prepared_remarks, qa_section, qa_split_method = split_transcript(
+            row["content"], qa_heading_markers, ticker=ticker
         )
     except TranscriptParseError as exc:
         logger.warning(f"Could not split {ticker} {quarter} (call date {call_date}): {exc}")
@@ -88,6 +88,7 @@ def _convert_row(row: dict, static_dataset_path: Path, qa_heading_markers: list[
         "source": f"huggingface:{row['_dataset_name']}",
         "scrape_timestamp": datetime.now(timezone.utc).isoformat(),
         "raw_text": row["content"],
+        "qa_split_method": qa_split_method,
     }
     static_dataset_path.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")

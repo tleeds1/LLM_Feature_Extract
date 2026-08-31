@@ -24,6 +24,26 @@ universe:
     - AMAT
     - MU
     - BKNG
+    # Added 2026-08-25 to diversify away from the original tech-heavy universe
+    # and increase events-per-fold in the walk-forward evaluation.
+    - JPM
+    - BAC
+    - GS
+    - V
+    - JNJ
+    - UNH
+    - PFE
+    - LLY
+    - CAT
+    - BA
+    - HON
+    - XOM
+    - CVX
+    - HD
+    - KO
+    - WMT
+    - DIS
+    - VZ
   num_quarters: 8
 
 paths:
@@ -33,7 +53,15 @@ paths:
   reports_dir: reports
 
 data_collection:
-  price_history_buffer_days: 400 # extra calendar days fetched before/after event windows
+  # Raised from 400 (2026-08-25): the price window is fetched as a flat
+  # [today - buffer_days, today] range (see run_phase1_data_collection.py's
+  # _price_date_range), independent of the actual earnings-calendar span. At
+  # 400 it silently left the oldest ~4 of universe.num_quarters=8 quarters
+  # with zero price coverage (no momentum/volatility/forward-return features
+  # at all, not just a missing label). 900 covers 8 quarters back
+  # (~8*91=728 days) plus a momentum_60d lookback margin before the earliest
+  # one.
+  price_history_buffer_days: 900
   max_missing_pct: 0.05 # drop ticker if >5% of expected trading days are missing
   max_retries: 5
   backoff_base_seconds: 2.0
@@ -56,23 +84,34 @@ llm:
   # which block below is active and whether Phase 4 requires a paid-cost
   # confirmation before running (see scripts/run_phase4_llm_features.py).
   provider: gemini
-  provider_model: gemini-2.5-flash
-  tier: free # "free" | "paid" — switch to "paid" once you add a paid GEMINI_API_KEY
+  provider_model: gemini-3.7-flash
+  tier: paid # "free" | "paid" — "paid" once you add a paid GEMINI_API_KEY
+  # Only set this if you're calling an internal gateway that mimics the Gemini
+  # Developer API's REST shape (same /models/{model}:generateContent path and
+  # X-goog-api-key header) at a different host — e.g. https://<your-gateway>.
+  # Leave unset (null) to call Google's own endpoint directly.
+  gemini_api_base: null
   temperature: 0.2
   self_consistency_n: 3
   prompt_version: v1
   max_retries: 3
   backoff_base_seconds: 2.0
-  max_output_tokens: 512
+  # Raised from 512 (2026-08-25): Gemini's "thinking" tokens count against this
+  # cap, and were silently truncating the JSON before it completed. Combined
+  # with gemini_client._thinking_config_for_model minimizing thinking, this
+  # leaves enough room for the actual structured output.
+  max_output_tokens: 1024
   est_input_tokens_per_call: 3000
-  est_output_tokens_per_call: 200
+  est_output_tokens_per_call: 300
 
   # Used only when provider == "anthropic".
   anthropic_pricing:
     cost_per_1k_input_tokens_usd: 0.003
     cost_per_1k_output_tokens_usd: 0.015
 
-  # Gemini 2.5 Flash free tier limits, as provided by the user (2026-08-24).
+  # These free-tier limits were given for Gemini 2.5 Flash (2026-08-24) — NOT
+  # re-verified for gemini-3.7-flash, whose free-tier quota may differ. Check
+  # https://ai.google.dev/gemini-api/docs/pricing before relying on them.
   # Requests-per-day is a hard stop: the rate limiter raises rather than
   # sleeping until tomorrow — re-run Phase 4 the next day to resume, cached
   # extractions are never re-requested.
@@ -81,27 +120,40 @@ llm:
     tokens_per_minute: 250000
     requests_per_day: 250
 
-  # Placeholder paid-tier limits/pricing — VERIFY against
-  # https://ai.google.dev/gemini-api/docs/pricing and your actual paid quota
-  # before switching tier to "paid"; these numbers are not guaranteed current.
+  # Paid-tier pricing updated 2026-08-24 for gemini-3.7-flash introductory
+  # pricing ($0.75 / $3.75 per 1M input/output tokens, in effect through
+  # 2026-12-31; rises to $1.50 / $7.50 on 2027-01-01 — revisit this file then).
+  # requests_per_minute/tokens_per_minute/requests_per_day below are still
+  # unverified placeholders — check your actual paid quota at
+  # https://ai.google.dev/gemini-api/docs/pricing before switching tier to "paid".
   gemini_paid_tier:
     requests_per_minute: 1000
     tokens_per_minute: 4000000
     requests_per_day: 50000
-    cost_per_1k_input_tokens_usd: 0.0003
-    cost_per_1k_output_tokens_usd: 0.0025
+    cost_per_1k_input_tokens_usd: 0.00075
+    cost_per_1k_output_tokens_usd: 0.00375
 
 features_price:
   momentum_windows_days: [5, 20, 60]
   volatility_window_days: 20
   volume_zscore_window_days: 20
-  # src/models/train.py trains against the fwd_return_5d column by name
-  # (TARGET_COL), so 5 must stay in this list unless that constant is updated too.
+  # src/models/dataset_builder.py trains against the fwd_return_5d column by
+  # name (TARGET_COL), so 5 must stay in this list unless that constant is
+  # updated too.
   forward_return_windows_days: [1, 5]
 
 model:
   seed: 42
   min_train_quarters: 4
+  # Purge window (calendar days) applied to the train side of each walk-forward
+  # fold: train events whose event_date falls within embargo_days of the test
+  # quarter's earliest event_date are dropped from training. Without this, an
+  # event announced near a quarter boundary has its fwd_return_5d (5 trading
+  # days, ~7 calendar days) label window overlap into the test period, leaking
+  # test-period price action into a "train" label. 7 covers the 5-trading-day
+  # label horizon plus a weekend. See Lopez de Prado, "Advances in Financial
+  # Machine Learning", ch. 7 (purged/embargoed cross-validation).
+  embargo_days: 7
   xgboost_param_grid:
     max_depth: [2, 3, 4]
     n_estimators: [100, 200]
@@ -115,3 +167,14 @@ evaluation:
   outlier_std_threshold: 3.0
   min_events_warning_threshold: 30
   long_short_quintile: 0.2
+  # Round-trip transaction cost (entry + exit) applied per long-short leg, in
+  # basis points of notional. 10bps is a conservative-but-realistic estimate
+  # for liquid large-cap US equities (bid-ask spread + slippage); tighten or
+  # loosen to match your actual execution venue/size before trusting the
+  # net-of-cost Sharpe for a real capital-allocation decision.
+  transaction_cost_bps: 10.0
+  # Target statistical power for the minimum-detectable-effect (MDE) report in
+  # Phase 6/7 — the Delta IC effect size this run's sample could reliably
+  # detect at bootstrap_delta_ic's significance level. 0.80 is the
+  # conventional default (Cohen).
+  power_target: 0.80

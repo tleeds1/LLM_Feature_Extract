@@ -31,6 +31,10 @@ from src.feature_extraction_llm.feature_schema import (  # noqa: E402
     MalformedLLMOutputError,
 )
 from src.feature_extraction_llm.gemini_client import (  # noqa: E402
+    DEFAULT_GEMINI_API_BASE,
+    GeminiRestClient,
+)
+from src.feature_extraction_llm.gemini_client import (  # noqa: E402
     call_llm_extract as gemini_call_llm_extract,
 )
 from src.feature_extraction_llm.llm_client import (  # noqa: E402
@@ -56,6 +60,27 @@ logger = get_logger(__name__)
 
 MIN_EXTRACTION_SUCCESS_FRACTION = 0.95  # Phase 4 DoD: >=95% of parsed transcripts
 API_KEY_ENV_VAR = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+SECTION_NAMES = ("prepared_remarks", "qa_section")
+
+
+def _count_uncached_candidates(
+    candidates: list[tuple[str, str]], prompt_version: str, cache_dir: Path
+) -> int:
+    """Count candidates with at least one section not yet cached.
+
+    Used so the cost/pacing dry-run reflects what this run will actually pay
+    for, rather than the full candidate count — a re-run where most
+    transcripts are already cached would otherwise wildly overstate cost.
+    """
+    return sum(
+        1
+        for ticker, quarter in candidates
+        if any(
+            load_cached_result(build_cache_key(ticker, quarter, section, prompt_version), cache_dir)
+            is None
+            for section in SECTION_NAMES
+        )
+    )
 
 
 def _confirm_run(num_transcripts: int, cfg: AppConfig, auto_confirm: bool) -> None:
@@ -94,9 +119,10 @@ def _build_provider_client(cfg: AppConfig):
         import anthropic
 
         return anthropic.Anthropic()
-    from google import genai
-
-    return genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    return GeminiRestClient(
+        api_key=os.environ["GEMINI_API_KEY"],
+        api_base=cfg.llm.gemini_api_base or DEFAULT_GEMINI_API_BASE,
+    )
 
 
 def _build_rate_limiter(cfg: AppConfig) -> RateLimiter | None:
@@ -204,7 +230,8 @@ def run_phase4(cfg: AppConfig, auto_confirm: bool) -> str:
         for _, row in earnings_calendar.iterrows()
         if (transcripts_dir / f"{row['ticker']}_{row['quarter']}.json").exists()
     ]
-    _confirm_run(len(candidates), cfg, auto_confirm)
+    uncached_count = _count_uncached_candidates(candidates, cfg.llm.prompt_version, cache_dir)
+    _confirm_run(uncached_count, cfg, auto_confirm)
 
     rows = []
     try:
@@ -245,7 +272,16 @@ def run_phase4(cfg: AppConfig, auto_confirm: bool) -> str:
         )
 
     write_parquet(pd.DataFrame(rows), Path(cfg.paths.processed_dir) / "llm_features.parquet")
-    save_run_config(run_id, cfg, cfg.paths.runs_dir, extra={"num_events": len(rows)})
+    save_run_config(
+        run_id,
+        cfg,
+        cfg.paths.runs_dir,
+        extra={
+            "num_events": len(rows),
+            "total_candidates": len(candidates),
+            "success_fraction": success_fraction,
+        },
+    )
     return run_id
 
 

@@ -110,6 +110,15 @@ instead).
   dataset-build time (`src/models/dataset_builder.py` raises on any violation).
 - **Walk-forward only**: `src/models/walk_forward.py` generates rolling train/test quarter
   splits; there is no random train/test split anywhere in this codebase for time-series data.
+- **Purge/embargo**: `config.model.embargo_days` (default 7) drops train events whose
+  `event_date` falls within that many days of the test quarter's earliest event —
+  otherwise a `fwd_return_5d` label near a quarter boundary can overlap into the test
+  period. See `src/models/train.py::_split_fold_rows`.
+- **Cross-sectional, block-resampled inference**: IC is averaged per calendar quarter
+  rather than pooled across all events (`src/evaluation/metrics.py::cross_sectional_information_coefficient`),
+  and the bootstrap resamples whole quarters, not individual events
+  (`src/evaluation/bootstrap.py::bootstrap_delta_ic_ci`) — events sharing a quarter share
+  a common time-window shock and aren't independent draws.
 - **LLM cost gate**: `scripts/run_phase4_llm_features.py` estimates total API calls/cost
   (`transcripts × 2 sections × self_consistency_n`) and requires an explicit `--yes` flag
   before spending money — applies to Anthropic and to Gemini's paid tier
@@ -153,8 +162,9 @@ reports/research_note.md        # Phase 7 report template
 
 ## Known limitations
 
-- Universe is a ~20-ticker Nasdaq-100 tech-heavy sample over 8 trailing quarters — small
-  sample size, results may not generalize across sectors/regimes.
+- Universe is a 38-ticker, sector-diversified sample over 8 trailing quarters — still a
+  small sample size (~192 usable events after coverage/label filtering), results may not
+  generalize across regimes.
 - LLM feature extraction has run-to-run variance; the self-consistency N=3 average reduces
   but doesn't eliminate it (see the per-field variance report Phase 4 produces).
 - Motley Fool page structure can change and break the scraper; the static-dataset fallback

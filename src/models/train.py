@@ -15,14 +15,13 @@ from sklearn.linear_model import Ridge
 from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from xgboost import XGBClassifier
 
-from src.models.dataset_builder import fit_transform_train_test
+from src.models.dataset_builder import TARGET_COL, fit_transform_train_test
 from src.models.walk_forward import WalkForwardFold
 from src.utils.config import ModelConfig
 from src.utils.logging_setup import get_logger
 
 logger = get_logger(__name__)
 
-TARGET_COL = "fwd_return_5d"
 MODEL_VARIANTS = ("baseline", "augmented")
 
 PREDICTION_COLUMNS = [
@@ -54,7 +53,7 @@ def train_baseline_and_augmented(
     """
     fold_results = []
     for fold in folds:
-        train_df, test_df = _split_fold_rows(dataset_df, fold)
+        train_df, test_df = _split_fold_rows(dataset_df, fold, model_cfg.embargo_days)
         for variant in MODEL_VARIANTS:
             feature_cols = _feature_cols_for_variant(variant, baseline_cols, llm_cols)
             result = _train_one_fold_variant(
@@ -78,12 +77,25 @@ def _feature_cols_for_variant(
 
 
 def _split_fold_rows(
-    dataset_df: pd.DataFrame, fold: WalkForwardFold
+    dataset_df: pd.DataFrame, fold: WalkForwardFold, embargo_days: int
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split dataset_df into this fold's train/test rows, purging train rows
+    whose event_date falls within embargo_days of the test quarter's earliest
+    event_date. Without this, an event announced near the quarter boundary has
+    its fwd_return_5d label window overlap into the test period, leaking
+    test-period price action into a "train" label (see config.yaml's
+    model.embargo_days comment).
+    """
     train_mask = dataset_df["quarter"].isin(fold.train_quarters)
     test_mask = dataset_df["quarter"] == fold.test_quarter
-    train_df = dataset_df.loc[train_mask].reset_index(drop=True)
     test_df = dataset_df.loc[test_mask].reset_index(drop=True)
+
+    if embargo_days > 0 and not test_df.empty:
+        test_start = pd.to_datetime(test_df["event_date"]).min()
+        embargo_cutoff = test_start - pd.Timedelta(days=embargo_days)
+        train_mask &= pd.to_datetime(dataset_df["event_date"]) <= embargo_cutoff
+
+    train_df = dataset_df.loc[train_mask].reset_index(drop=True)
     return train_df, test_df
 
 

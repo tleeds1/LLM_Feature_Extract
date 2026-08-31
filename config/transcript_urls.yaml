@@ -1,8 +1,289 @@
 # Manual mapping of (ticker, quarter) -> Motley Fool transcript URL.
-# Motley Fool doesn't expose a predictable URL pattern per ticker/quarter, so Phase 2
-# reads this file to know what to scrape. Fill this in before running scripts/run_phase2_transcripts.py
-# for real; entries missing here fall back to config.transcripts.static_dataset_path.
-#
-# Format:
-# AAPL:
-#   2024Q1: "https://www.fool.com/earnings/call-transcripts/..."
+# Populated via WebSearch (2026-08-24) + direct fool.com/quote/{exchange}/{ticker}/ crawl (2026-08-25).
+# Entries missing here fall back to config.transcripts.static_dataset_path.
+
+AAPL:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/31/apple-aapl-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/30/apple-aapl-q1-2025-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/01/apple-aapl-q3-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/31/apple-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/29/apple-aapl-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/30/apple-aapl-q2-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/07/apple-aapl-q3-2026-earnings-call-transcript/"
+
+ADBE:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/10/10/adobe-adbe-q3-2024-earnings-call-transcript/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/12/11/adobe-adbe-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/03/12/adobe-adbe-q1-2025-earnings-call-transcript/"
+  2025Q2: "https://www.fool.com/earnings/call-transcripts/2025/06/13/adobe-adbe-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/12/10/adobe-adbe-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/03/12/adobe-adbe-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/06/11/adobe-adbe-q2-2026-earnings-transcript/"
+
+AMAT:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/14/applied-materials-amat-q4-2024-earnings-call-trans/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/13/applied-materials-amat-q1-2025-earnings-call-trans/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/13/applied-materials-amat-earnings-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/12/applied-materials-amat-q1-2026-earnings-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/15/applied-materials-amat-q2-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/20/applied-materials-amat-q3-2026-earnings-call-transcript/"
+
+AMD:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/29/advanced-micro-devices-amd-q3-2024-earnings-call-t/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/05/advanced-micro-devices-amd-q4-2024-earnings-call-t/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2026/01/27/amd-amd-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/03/amd-amd-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/06/amd-amd-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/11/amd-amd-q2-2026-earnings-call-transcript/"
+
+AMZN:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/31/amazoncom-amzn-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/06/amazoncom-amzn-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/31/amazon-amzn-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/05/amazon-amzn-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/amazon-amzn-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/07/amazon-amzn-q2-2026-earnings-call-transcript/"
+
+AVGO:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/09/05/broadcom-avgo-q3-2024-earnings-call-transcript/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/12/12/broadcom-avgo-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/03/06/broadcom-avgo-q1-2025-earnings-call-transcript/"
+  2025Q2: "https://www.fool.com/earnings/call-transcripts/2025/06/05/broadcom-avgo-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/12/12/broadcom-avgo-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/03/04/broadcom-avgo-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/06/03/broadcom-avgo-q2-2026-earnings-transcript/"
+
+BA:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/23/boeing-ba-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/28/boeing-ba-q4-2024-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/06/boeing-ba-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/29/boeing-ba-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/27/boeing-ba-q4-2025-earnings-call-transcript/"
+
+BAC:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/15/bank-of-america-bac-q3-2024-earnings-call-transcri/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/16/bank-of-america-bac-q4-2024-earnings-call-transcri/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/16/bofa-bac-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/15/bofa-bac-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/15/bofa-bac-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/21/bank-of-america-bac-q2-2026-earnings-call-transcript/"
+
+BKNG:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/30/booking-holdings-bkng-q3-2024-earnings-call-transc/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/20/booking-holdings-bkng-q4-2024-earnings-call-transc/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/30/booking-bkng-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/29/booking-bkng-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/18/booking-holdings-bkng-earnings-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/28/booking-bkng-q1-2026-earnings-transcript/"
+
+CAT:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/30/caterpillar-cat-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/30/caterpillar-cat-q4-2024-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/29/caterpillar-cat-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/30/caterpillar-cat-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/11/caterpillar-cat-q2-2026-earnings-call-transcript/"
+
+COST:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/09/26/costco-wholesale-cost-q4-2024-earnings-call-transc/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/12/12/costco-wholesale-cost-q1-2025-earnings-call-transc/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/03/06/costco-wholesale-cost-q2-2025-earnings-call-transc/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/12/11/costco-cost-q1-2026-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/03/05/costco-cost-q2-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/28/costco-cost-q3-2026-earnings-transcript/"
+
+CSCO:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/13/cisco-systems-csco-q1-2025-earnings-call-transcrip/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/12/cisco-systems-csco-q2-2025-earnings-call-transcrip/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/13/cisco-csco-q1-2026-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/11/cisco-csco-q2-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/14/cisco-csco-q3-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/19/cisco-csco-q4-2026-earnings-call-transcript/"
+
+CVX:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/01/chevron-cvx-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/31/chevron-cvx-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/31/chevron-cvx-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/30/chevron-cvx-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/01/chevron-cvx-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/03/chevron-cvx-q2-2026-earnings-call-transcript/"
+
+DIS:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/14/walt-disney-dis-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/05/walt-disney-dis-q1-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/02/disney-dis-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/06/disney-dis-q2-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/12/disney-dis-q3-2026-earnings-call-transcript/"
+
+GOOGL:
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/05/alphabet-goog-q4-2024-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/23/alphabet-googl-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/30/alphabet-goog-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/04/alphabet-googl-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/alphabet-googl-q1-2026-earnings-call-transcript/"
+
+GS:
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/16/goldman-sachs-gs-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/15/goldman-sachs-gs-q4-2025-earnings-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/13/goldman-sachs-gs-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/21/goldman-sachs-gs-q2-2026-earnings-call-transcript/"
+
+HD:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/12/home-depot-hd-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/25/home-depot-hd-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/18/home-depot-hd-q3-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/19/home-depot-hd-q1-2026-earnings-transcript/"
+
+HON:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/24/honeywell-international-hon-q3-2024-earnings-call/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/06/honeywell-international-hon-q4-2024-earnings-call/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/29/honeywell-hon-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/23/honeywell-hon-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/23/honeywell-hon-q2-2026-earnings-call-transcript/"
+
+INTC:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/31/intel-intc-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/30/intel-intc-q4-2024-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/05/intel-intc-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/24/intel-intc-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/23/intel-intc-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/23/intel-intc-q1-2026-earnings-transcript/"
+
+INTU:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/08/22/intuit-intu-q4-2024-earnings-call-transcript/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/21/intuit-intu-q1-2025-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/25/intuit-intu-q2-2025-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/21/intuit-intu-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/26/intuit-intu-q2-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/20/intuit-intu-q3-2026-earnings-transcript/"
+
+JNJ:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/15/johnson-johnson-jnj-q3-2024-earnings-call-transcri/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/22/johnson-johnson-jnj-q4-2024-earnings-call-transcri/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/16/johnson-johnson-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/21/johnson-johnson-jnj-earnings-call-transcript/"
+
+JPM:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/11/jpmorgan-chase-jpm-q3-2024-earnings-call-transcrip/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/15/jpmorgan-chase-jpm-q4-2024-earnings-call-transcrip/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/15/j-p-morgan-chase-jpm-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/21/jpmorgan-jpm-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/22/jpmorgan-chase-jpm-q2-2026-earnings-call-transcript/"
+
+KO:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/23/coca-cola-ko-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/11/coca-cola-ko-q4-2024-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/22/coca-cola-ko-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/10/coca-cola-ko-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/28/coca-cola-ko-q1-2026-earnings-transcript/"
+
+LLY:
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/06/eli-lilly-lly-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/30/eli-lilly-lly-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/04/eli-lilly-lly-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/30/eli-lilly-lly-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/12/eli-lilly-lly-q2-2026-earnings-call-transcript/"
+
+META:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/30/meta-platforms-meta-q3-2024-earnings-call-transcri/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/29/meta-platforms-meta-q4-2024-earnings-call-transcri/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/29/meta-platforms-meta-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/28/meta-meta-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/meta-meta-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/07/meta-meta-q2-2026-earnings-call-transcript/"
+
+MSFT:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/30/microsoft-msft-q1-2025-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/29/microsoft-msft-q2-2025-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/05/microsoft-msft-q4-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/29/microsoft-msft-q1-2026-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/28/microsoft-msft-q2-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/microsoft-msft-q3-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/07/microsoft-msft-q4-2026-earnings-call-transcript/"
+
+MU:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/10/10/micron-technology-mu-q4-2024-earnings-call-transcr/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/12/18/micron-technology-mu-q1-2025-earnings-call-transcr/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/03/20/micron-technology-mu-q2-2025-earnings-call-transcr/"
+  2025Q2: "https://www.fool.com/earnings/call-transcripts/2025/06/25/micron-mu-q3-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/12/17/micron-mu-q1-2026-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/03/18/micron-mu-q2-2026-earnings-call-transcript/"
+
+NFLX:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/17/netflix-nflx-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/21/netflix-nflx-q4-2024-earnings-call-transcript/"
+  2025Q2: "https://www.fool.com/earnings/call-transcripts/2025/04/21/netflix-nflx-q1-2025-earnings-call/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/17/netflix-nflx-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/20/netflix-nflx-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/16/netflix-nflx-q1-2026-earnings-call-transcript/"
+
+NVDA:
+  2024Q3: "https://www.fool.com/earnings/call-transcripts/2024/08/28/nvidia-nvda-q2-2025-earnings-call-transcript/"
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/20/nvidia-nvda-q3-2025-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/26/nvidia-nvda-q4-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/19/nvidia-nvda-q3-2026-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/25/nvidia-nvda-q4-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/20/nvidia-nvda-q1-2027-earnings-transcript/"
+
+PEP:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/10/pepsico-pep-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/04/pepsico-pep-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/09/pepsico-pep-q3-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/16/pepsico-pep-q1-2026-earnings-call-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/09/pepsico-pep-q2-2026-earnings-call-transcript/"
+
+PFE:
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/04/pfizer-pfe-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/04/pfizer-pfe-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/03/pfizer-pfe-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/05/pfizer-pfe-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/11/pfizer-pfe-q2-2026-earnings-call-transcript/"
+
+QCOM:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/06/qualcomm-qcom-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/05/qualcomm-qcom-q1-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/11/06/qualcomm-qcom-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/04/qualcomm-qcom-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/qualcomm-qcom-q2-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/08/07/qualcomm-qcom-q3-2026-earnings-call-transcript/"
+
+TXN:
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/22/texas-instruments-q2-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/22/texas-instruments-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/27/texas-instruments-txn-earnings-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/22/txn-q1-2026-earnings-transcript/"
+
+UNH:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/15/unitedhealth-group-unh-q3-2024-earnings-call-trans/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/16/unitedhealth-group-unh-q4-2024-earnings-call-trans/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/06/unitedhealth-unh-q2-2025-earnings-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/27/unitedhealth-unh-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/21/unitedhealth-unh-q1-2026-earnings-transcript/"
+  2026Q3: "https://www.fool.com/earnings/call-transcripts/2026/07/16/unitedhealth-unh-q2-2026-earnings-call-transcript/"
+
+V:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/29/visa-v-q4-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/30/visa-v-q1-2025-earnings-call-transcript/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/08/04/visa-v-q3-2025-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/28/visa-v-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/30/visa-v-q1-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/29/visa-v-q2-2026-earnings-call-transcript/"
+
+VZ:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/10/22/verizon-communications-vz-q3-2024-earnings-call-tr/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/24/verizon-communications-vz-q4-2024-earnings-call-tr/"
+  2025Q3: "https://www.fool.com/earnings/call-transcripts/2025/07/21/verizon-vz-q2-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/30/verizon-vz-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/04/27/verizon-vz-q1-2026-earnings-transcript/"
+
+WMT:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/19/walmart-wmt-q3-2025-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/02/20/walmart-wmt-q4-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/02/19/walmart-wmt-q4-2026-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/21/walmart-wmt-q1-2027-earnings-transcript/"
+
+XOM:
+  2024Q4: "https://www.fool.com/earnings/call-transcripts/2024/11/01/exxonmobil-xom-q3-2024-earnings-call-transcript/"
+  2025Q1: "https://www.fool.com/earnings/call-transcripts/2025/01/31/exxonmobil-xom-q4-2024-earnings-call-transcript/"
+  2025Q4: "https://www.fool.com/earnings/call-transcripts/2025/10/31/exxon-mobil-xom-q3-2025-earnings-call-transcript/"
+  2026Q1: "https://www.fool.com/earnings/call-transcripts/2026/01/30/exxon-mobil-xom-q4-2025-earnings-call-transcript/"
+  2026Q2: "https://www.fool.com/earnings/call-transcripts/2026/05/01/exxonmobil-xom-q1-2026-earnings-transcript/"

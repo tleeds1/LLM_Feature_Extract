@@ -103,7 +103,12 @@ def run_phase1(cfg: AppConfig) -> str:
 
     combined_earnings = pd.concat(earnings_frames, ignore_index=True)
     save_earnings_calendar(combined_earnings, cfg.paths.raw_dir)
-    save_run_config(run_id, cfg, cfg.paths.runs_dir, extra={"passed_tickers": passed_tickers})
+    save_run_config(
+        run_id,
+        cfg,
+        cfg.paths.runs_dir,
+        extra={"passed_tickers": passed_tickers, "total_tickers": len(cfg.universe.tickers)},
+    )
     return run_id
 
 

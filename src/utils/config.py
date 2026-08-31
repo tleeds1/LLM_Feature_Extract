@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field, model_validator
 
 DEFAULT_CONFIG_PATH = Path("config/config.yaml")
@@ -76,6 +77,10 @@ class LLMConfig(BaseModel):
     anthropic_pricing: AnthropicPricingConfig | None = None
     gemini_free_tier: TierLimits | None = None
     gemini_paid_tier: GeminiPaidTierConfig | None = None
+    # Override for an internal gateway that mimics the Gemini Developer API's
+    # REST shape (same /models/{model}:generateContent path and X-goog-api-key
+    # header) at a different host. None (default) uses Google's own endpoint.
+    gemini_api_base: str | None = None
 
     @model_validator(mode="after")
     def _require_active_provider_block(self) -> LLMConfig:
@@ -102,6 +107,7 @@ class FeaturesPriceConfig(BaseModel):
 class ModelConfig(BaseModel):
     seed: int
     min_train_quarters: int = Field(gt=0)
+    embargo_days: int = Field(ge=0)
     xgboost_param_grid: dict[str, list]
     ridge_param_grid: dict[str, list]
     cv_splits: int = Field(gt=1)
@@ -112,6 +118,8 @@ class EvaluationConfig(BaseModel):
     outlier_std_threshold: float = Field(gt=0)
     min_events_warning_threshold: int = Field(gt=0)
     long_short_quintile: float = Field(gt=0, le=0.5)
+    transaction_cost_bps: float = Field(ge=0)
+    power_target: float = Field(gt=0, lt=1)
 
 
 class AppConfig(BaseModel):
@@ -128,9 +136,15 @@ class AppConfig(BaseModel):
 def load_config(path: Path | str = DEFAULT_CONFIG_PATH) -> AppConfig:
     """Load and validate config.yaml into an AppConfig.
 
+    Also loads .env into the process environment (if present) so API keys
+    like GEMINI_API_KEY/ANTHROPIC_API_KEY are available — every phase script
+    calls load_config() first, so this is the one place that needs to do it.
+    Never overrides a variable already set in the real environment.
+
     Raises FileNotFoundError if the path does not exist and pydantic.ValidationError
     if the file's contents don't match the expected schema.
     """
+    load_dotenv()
     config_path = Path(path)
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")

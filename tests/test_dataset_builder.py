@@ -76,6 +76,20 @@ def test_build_model_dataset_inner_join_drops_unmatched_rows(tmp_path: Path):
     assert merged.iloc[0]["quarter"] == "2024Q1"
 
 
+def test_build_model_dataset_drops_rows_with_no_label_yet(tmp_path: Path):
+    price_path = tmp_path / "price_features.parquet"
+    llm_path = tmp_path / "llm_features.parquet"
+    price_df = _make_price_features()
+    price_df.loc[1, "fwd_return_5d"] = float("nan")
+    write_parquet(price_df, price_path)
+    write_parquet(_make_llm_features(), llm_path)
+
+    merged = build_model_dataset(price_path, llm_path)
+
+    assert len(merged) == 1
+    assert merged.iloc[0]["quarter"] == "2024Q1"
+
+
 def test_build_model_dataset_raises_on_lookahead_violation(tmp_path: Path):
     price_path = tmp_path / "price_features.parquet"
     llm_path = tmp_path / "llm_features.parquet"
